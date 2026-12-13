@@ -1,0 +1,147 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "Configure stm32-debug",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "stm32-debug"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build stm32-debug",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "stm32-debug"
+      ],
+      "dependsOn": "Configure stm32-debug",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Configure stm32-release",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "stm32-release"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build stm32-release",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "stm32-release"
+      ],
+      "dependsOn": "Configure stm32-release",
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Configure host-debug",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "host-debug"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build host-debug",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "host-debug"
+      ],
+      "dependsOn": "Configure host-debug",
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Configure host-release",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--preset",
+        "host-release"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Build host-release",
+      "type": "process",
+      "command": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "host-release"
+      ],
+      "dependsOn": "Configure host-release",
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
+      "label": "Test host-debug",
+      "type": "process",
+      "command": "ctest",
+      "args": [
+        "--preset",
+        "host-debug"
+      ],
+      "dependsOn": "Build host-debug",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test host-release",
+      "type": "process",
+      "command": "ctest",
+      "args": [
+        "--preset",
+        "host-release"
+      ],
+      "dependsOn": "Build host-release",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run pytest",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "pytest",
+        "tests/integration"
+      ],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

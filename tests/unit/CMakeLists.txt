@@ -1,0 +1,25 @@
+include(FetchContent)
+FetchContent_Declare(unity
+    GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git
+    GIT_TAG v2.6.1
+    GIT_SHALLOW TRUE)
+FetchContent_Declare(googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.17.0
+    GIT_SHALLOW TRUE)
+set(INSTALL_GTEST OFF)
+FetchContent_MakeAvailable(unity googletest)
+
+add_executable(unity_smoke unity_smoke.c)
+target_link_libraries(unity_smoke PRIVATE unity::framework robot_logic)
+add_test(NAME unity.smoke COMMAND unity_smoke)
+
+add_executable(cpp_smoke cpp_smoke.cpp)
+target_link_libraries(cpp_smoke PRIVATE GTest::gmock_main robot_logic)
+include(GoogleTest)
+gtest_discover_tests(cpp_smoke)
+
+option(ROBOT_ENABLE_ASSERTION_PROBE "Register an intentionally failing Unity test" OFF)
+if(ROBOT_ENABLE_ASSERTION_PROBE)
+    add_test(NAME unity.assertion_probe COMMAND unity_smoke --fail)
+endif()

@@ -1,0 +1,64 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "STM32 Debug (programs flash)",
+      "type": "stlinkgdbtarget",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build stm32-debug",
+      "deviceName": "STM32F411RETx",
+      "runEntry": "main",
+      "imagesAndSymbols": [
+        {
+          "imageFileName": "${workspaceFolder}/build/stm32-debug/day01_fundamentals.elf"
+        }
+      ]
+    },
+    {
+      "name": "Host Debug (unity_smoke)",
+      "type": "cppdbg",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/build/host-debug/tests/unit/unity_smoke.exe",
+      "preLaunchTask": "Build host-debug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "${env:ROBOT_UCRT64_BIN}/gdb.exe",
+      "environment": [
+        {
+          "name": "PATH",
+          "value": "${env:ROBOT_UCRT64_BIN};${env:Path}"
+        }
+      ],
+      "stopAtEntry": true
+    },
+    {
+      "name": "Host Debug (cpp_smoke)",
+      "type": "cppdbg",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/build/host-debug/tests/unit/cpp_smoke.exe",
+      "preLaunchTask": "Build host-debug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "${env:ROBOT_UCRT64_BIN}/gdb.exe",
+      "environment": [
+        {
+          "name": "PATH",
+          "value": "${env:ROBOT_UCRT64_BIN};${env:Path}"
+        }
+      ],
+      "stopAtEntry": true
+    },
+    {
+      "name": "Debug pytest loopback",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": [
+        "tests/integration/test_serial_loopback.py"
+      ],
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
