@@ -1,0 +1,55 @@
+# STM32CubeIDE workspace state and generated firmware build directories
+.metadata/
+/firmware/**/Debug/
+/firmware/**/Release/
+
+# C/C++ generated output
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.obj
+*.d
+*.a
+*.elf
+*.axf
+*.hex
+*.map
+*.exe
+*.dll
+*.pdb
+
+# Python local environments and generated output
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+
+# Windows metadata
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local CMake preset overrides
+CMakeUserPresets.json
+# Generated firmware binaries
+*.bin
+
+# Exercise build directories
+/exercises/**/Debug/
+/exercises/**/Release/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
