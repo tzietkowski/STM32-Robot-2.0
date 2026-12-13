@@ -1,6 +1,9 @@
 {
   "cmake.useCMakePresets": "always",
   "cmake.configureOnOpen": false,
+  "cmake.preferredGenerators": [
+    "Ninja"
+  ],
   "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.testing.pytestEnabled": true,

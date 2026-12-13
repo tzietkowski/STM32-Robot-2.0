@@ -7,8 +7,10 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "preLaunchTask": "Build stm32-debug",
-      "deviceName": "STM32F411RETx",
+      "deviceName": "STM32F411RET6",
+      "deviceCore": "Cortex-M4",
       "runEntry": "main",
+      "verbose": false,
       "imagesAndSymbols": [
         {
           "imageFileName": "${workspaceFolder}/build/stm32-debug/day01_fundamentals.elf"
