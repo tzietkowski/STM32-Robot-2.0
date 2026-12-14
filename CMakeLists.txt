@@ -16,6 +16,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(robot_logic INTERFACE)
 target_include_directories(robot_logic INTERFACE "${PROJECT_SOURCE_DIR}/src")
 # Register each learner-written portable module here, then link it through robot_logic.
+target_sources(robot_logic INTERFACE
+    "${PROJECT_SOURCE_DIR}/src/motor/motor.c")
 
 if(ROBOT_STM32)
     add_subdirectory(firmware)

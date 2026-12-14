@@ -18,6 +18,11 @@ add_executable(cpp_smoke cpp_smoke.cpp)
 target_link_libraries(cpp_smoke PRIVATE GTest::gmock_main robot_logic)
 include(GoogleTest)
 gtest_discover_tests(cpp_smoke)
+add_executable(test_motor test_motor.c)
+target_link_libraries(test_motor PRIVATE unity::framework robot_logic)
+add_test(NAME unity.motor COMMAND test_motor)
+
+
 
 option(ROBOT_ENABLE_ASSERTION_PROBE "Register an intentionally failing Unity test" OFF)
 if(ROBOT_ENABLE_ASSERTION_PROBE)
