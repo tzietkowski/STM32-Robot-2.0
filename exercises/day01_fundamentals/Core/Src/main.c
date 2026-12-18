@@ -23,7 +23,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "motor/motor.h"
+#include "app.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -89,23 +89,8 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  int test;
 
-  Motor left_motor = {0};
-
-  left_motor.speed = 200;
-  left_motor.enabled = 1;
-
-  MotorStatus r1 = motor_set_direction(&left_motor, FORWARD);
-  MotorStatus r2 = motor_set_direction(&left_motor, STOP);
-  MotorStatus r3 = motor_set_direction(&left_motor, BACKWARD);
-  MotorStatus r4 = motor_set_direction(NULL, FORWARD);
-  MotorStatus r5 = motor_set_speed(&left_motor, 100);
-  MotorStatus r6 = motor_set_speed(&left_motor, 255);
-  MotorStatus r7 = motor_set_speed(&left_motor, 256);
-  MotorStatus r8 = motor_set_speed(&left_motor, -1);
-  MotorStatus r9 = motor_set_speed(&left_motor, 0);
-  MotorStatus r10 = motor_set_speed(NULL, 0);
+  App_Init();
 
   /* USER CODE END 2 */
 
@@ -116,6 +101,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    App_Loop();
   }
   /* USER CODE END 3 */
 }

@@ -1,14 +1,13 @@
 # Project architecture
 
-**Status:** Template. Fill in after hardware verification and agreement on system requirements.
+## Current working tree
 
-| Section | Information to record |
-| --- | --- |
-| System context | Operators, external systems, system boundary, and operating conditions |
-| Hardware | MCU and board selection, power, motors, encoders, and interfaces |
-| Firmware | Module responsibilities, execution model, timing, and data flow |
-| RTOS evaluation | Scheduling needs, constraints, and decision reference |
-| Desktop application | Responsibilities, operator interface, and failure handling |
-| Communication | Transport, protocol, message format, timing, and error handling |
-| Safety and recovery | Startup, stop behavior, faults, and recovery |
-| Verification | Tests, required equipment, and acceptance criteria |
+CubeMX owns the STM32CubeIDE project. After HAL, GPIO and USART2 initialization, main.c calls App_Init and repeatedly calls App_Loop through a C interface to firmware/app/app.cpp. The loop polls PC13 and toggles PA5 via the C++ Led driver on a falling edge. Board behavior remains unverified.
+
+The CMake robot_logic interface supplies src/motor/motor.c to host tests and firmware. It models speed commands (0..255) and direction. STOP clears speed. The firmware loop does not drive motors. The IOC has no encoder or PWM timer configured. See [source layout](PROJECT_STRUCTURE.md).
+
+## Planned drive
+
+Python desktop commands over UART supply wheel targets. Each wheel needs its own speed PID using RPM derived from sampled timer Encoder Mode counts. Hardware PWM and direction GPIO drive the L298N. Wheel displacements feed odometry. Return telemetry over UART. ROS 2 integration is a later goal.
+
+Timer assignments, pin mapping, sample period, saturation, safe stop, power, protocol and scheduling remain open.
