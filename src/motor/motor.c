@@ -28,3 +28,8 @@ MotorStatus motor_set_direction(Motor *motor, MotorDirection direction)
     motor->direction = direction;
     return MOTOR_OK;
 }
+
+uint8_t motor_get_speed(const Motor *motor)
+{
+    return motor->speed;
+}

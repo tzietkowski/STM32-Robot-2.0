@@ -32,13 +32,22 @@ pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-gdb
 Set the host tool directory in the PowerShell process used to start VS Code. This machine uses a per-user MSYS2 installation under `%LOCALAPPDATA%/STM32RobotToolchains/msys64` and a user-level `ROBOT_UCRT64_BIN` variable. Close existing VS Code windows first so the new process inherits the variable. Use the bin directory of your actual install.
 
 ```powershell
-$env:ROBOT_UCRT64_BIN = (Join-Path $env:LOCALAPPDATA 'STM32RobotToolchains/msys64/ucrt64/bin').Replace('', '/')
+$env:ROBOT_UCRT64_BIN = (Join-Path $env:LOCALAPPDATA 'STM32RobotToolchains/msys64/ucrt64/bin').Replace('\', '/')
 & "$env:ROBOT_UCRT64_BIN/gcc.exe" --version
 & "$env:ROBOT_UCRT64_BIN/g++.exe" --version
 & "$env:ROBOT_UCRT64_BIN/gdb.exe" --version
 Get-Command arm-none-eabi-gcc, arm-none-eabi-g++, arm-none-eabi-gdb, cmake, ninja, git
 & $code .
 ```
+
+## Codex in VS Code
+
+1. Open the root with the Microsoft VS Code command above. On this machine plain code resolves to Cursor first.
+2. In Extensions search for @id:openai.chatgpt and check the publisher OpenAI. [Codex in Marketplace](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt) is recommended by this workspace. Codex Audio is a separate extension. Install only with approval.
+3. Open the Codex panel, sign in with ChatGPT and start a local conversation. Request one hint about the selected test. Review the diff before accepting changes.
+4. Select the host-debug configure preset for tests or stm32-debug for firmware and run CMake Configure to refresh IntelliSense. Running a task alone may leave a different preset active.
+
+Use **Open Day 01 in STM32CubeMX** to inspect the IOC. Keep the CubeIDE generator and review USER CODE sections and the explicit firmware source list before any regeneration. The C++ app and LED driver are wired into CMake. Check CubeIDE include paths and sources separately before relying on its build.
 
 ## Build
 

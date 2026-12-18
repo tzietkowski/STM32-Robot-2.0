@@ -5,7 +5,7 @@
 - Follow an intensive 30-day Embedded C/C++ course and begin applying for Junior Embedded Developer positions after Day 30.
 - Introduce Embedded C and Embedded C++ from Day 01. Assume beginner-level C, basic C++ through Arduino, and basic electronics skills sufficient to connect modules using schematics.
 - Build on prior experience with Python, PHP, Arduino, ESP32, industrial automation, robotics, and test automation.
-- Develop natively on Windows with STM32CubeIDE and configure STM32 devices with STM32CubeMX.
+- Develop natively on Windows with VS Code, retain the STM32CubeIDE project and configure STM32 devices with STM32CubeMX.
 - Develop a computer-controlled mobile robot with encoder-equipped DC motors.
 - Prepare a public GitHub portfolio project. Obtain approval before publication.
 - Teach and communicate in Polish. Write source code, comments, commits, and technical documentation in English.
@@ -28,7 +28,7 @@
 ## Open questions
 
 - Which available hardware meets the electrical, mechanical, and debugging requirements?
-- Which transport, protocol, and desktop controls will the robot need?
+- Which UART protocol, and desktop controls will the robot need?
 - What behavior, operating limits, and acceptance tests should the robot meet?
 - Which firmware structure fits the requirements, and does it justify FreeRTOS after the bare-metal assessments?
-- Which native Windows toolchain should support host-side tests?
+- Which [target features](PROJECT_ARCHITECTURE.md) belong in the first demonstration?

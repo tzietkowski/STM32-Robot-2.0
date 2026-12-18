@@ -224,7 +224,7 @@ Proceed with FreeRTOS integration only after passing the bare-metal assessments 
 - **Learning objectives** — Observe position increments and direction
 - **C/C++ concepts** — Counter representation and modular arithmetic
 - **STM32 concepts** — Timer encoder mode and input filtering
-- **Required hardware** — NUCLEO-F411RE, one N20 encoder motor, logic analyzer
+- **Required hardware** — NUCLEO-F411RE, one Yahboom TT encoder motor, logic analyzer
 - **Mandatory practical exercise** — Rotate the unpowered motor output by hand if mechanically appropriate and observe counts in both directions, or use approved low-speed bench operation
 - **Optional exercise** — Compare the timer count with decoded edges
 - **Debugging exercise** — Investigate reversed sign or a stationary count from a two-channel trace
@@ -369,7 +369,7 @@ Proceed with FreeRTOS integration only after passing the bare-metal assessments 
 - **Learning objectives** — Relate wheel motion to robot motion
 - **C/C++ concepts** — Units, signed arithmetic, pose representation
 - **STM32 concepts** — Two encoder channels and synchronized sampling
-- **Required hardware** — PC, two verified N20 encoder motors and chassis for physical validation
+- **Required hardware** — PC, two verified Yahboom TT encoder motors and chassis for physical validation
 - **Mandatory practical exercise** — Run straight and turn cases using recorded or synthetic wheel data and explain the resulting pose change
 - **Optional exercise** — Compare a short physical path once geometry and the drivetrain are verified
 - **Debugging exercise** — Identify a swapped wheel sign in a replay
@@ -415,4 +415,3 @@ Proceed with FreeRTOS integration only after passing the bare-metal assessments 
 - **Interview questions** — How did you verify safe stop? What trade-off did you make in the controller? How would you debug missing encoder counts?
 - **Acceptance criteria** — README covers prerequisites, build, tests, and current limitations. The demo shows available evidence and the learner can explain one open issue.
 - **Expected Git commit** — `docs: prepare portfolio demonstration and interview notes`
-

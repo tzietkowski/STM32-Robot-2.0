@@ -1,6 +1,15 @@
 ﻿# Hardware inventory
 
-All items below are reported physically available. Functional verification is pending for every item. The environment audit checked connected devices and installed drivers at the time of the audit. It did not establish that the inventoried boards or USB-UART converter work. A dash in the quantity column means no count was confirmed.
+## Robot 2.0 bench status (2026-12-18)
+
+- NUCLEO-F411RE, two Yahboom TT 6 V motors with 1:45 gearboxes and Hall quadrature A/B encoders, L298N and a 3D-printed 2WD chassis.
+- LiPo 2S (7.4 V nominal), MB102, bench supply, multimeter, logic analyzer and Creality K2 Pro. Power distribution remains undecided.
+- The learner ran both motors using manual L298N inputs and observed A/B pulses from both encoders on a logic analyzer. ENA and ENB jumpers are removed. The STM32 is disconnected from the drivetrain.
+- Planned encoder supply is 3.3 V. Verify the exact pinout, supply range, output levels, pull-ups and power scheme before connecting. The catalog value of 2340 counts per output revolution at x4 awaits measurement.
+
+## Original inventory
+
+The following list records availability at the initial audit. The environment audit checked connected devices and installed drivers at the time of the audit. It did not establish that the inventoried boards or USB-UART converter work. A dash in the quantity column means no count was confirmed.
 
 | Category | Item | Quantity | Identification or inspection notes |
 | --- | --- | --- | --- |

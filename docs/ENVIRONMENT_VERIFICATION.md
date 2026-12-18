@@ -33,3 +33,14 @@ Audit date 2026-12-13. Windows native PowerShell. The audit began read-only. Aft
 The PATH contained STM32 ARM GCC, CMake, Ninja, Git, and both Cursor and Microsoft VS Code entry points. CubeProgrammer and ST-LINK GDB Server were invoked by full path. The native Python installation was also invoked by full path. The firmware checks first used the source path override in staging and then passed from the repository with the default paths. Initial host configuration and Python dependency downloads failed under the restricted session. After access changed, the official MSYS2 archive and packages, Python dependencies and CMake test frameworks were obtained successfully.
 
 Dependency revisions observed in the Debug build were Unity `cbcd08fa7de711053a3deec6339ee89cad5d2697` and GoogleTest `52eb8108c5bdec04579160ae17225d66034bd723`.
+
+## 2026-12-18 - Windows working tree
+
+- Installed openai.chatgpt 26.1215.22330 with approval and confirmed registration using the Microsoft VS Code CLI. The first code command on PATH launches Cursor.
+
+- CMake host-debug configured and built. CTest passed 3/3 including GoogleTest/GoogleMock, Unity smoke and 10 Unity motor cases for speed and direction. No direct getter test.
+- pytest passed 1/1 using pySerial loop://. Initial WinError 5 on .pytest_cache disappeared after moving the cache into build. No physical UART test.
+- Clean stm32-debug rebuild linked day01_fundamentals.elf. ARM GDB resolved App_Loop offline. Host GDB stopped in motor_set_speed with speed 100.
+- CubeProgrammer listed NUCLEO-F411RE. The installed ST adapter exposes stlinkgdbtarget and string serverPort. Preserved port 41234. No flash, live SWD session or on-board breakpoint attempted.
+- Checked workspace JSON, task references, tool paths, CubeMX executable and IOC. Command-line checks do not verify GUI launches, IntelliSense rendering, extension activation or Codex sign-in.
+- Current firmware depends on untracked firmware/app and firmware/drivers files. A clean checkout of HEAD does not reproduce this working tree.

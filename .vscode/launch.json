@@ -2,8 +2,26 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Host Debug (test_motor)",
+      "type": "cppdbg",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/build/host-debug/tests/unit/test_motor.exe",
+      "preLaunchTask": "Build host-debug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "${env:ROBOT_UCRT64_BIN}/gdb.exe",
+      "environment": [
+        {
+          "name": "PATH",
+          "value": "${env:ROBOT_UCRT64_BIN};${env:Path}"
+        }
+      ],
+      "stopAtEntry": true
+    },
+    {
       "name": "STM32 Debug (programs flash)",
       "type": "stlinkgdbtarget",
+      "serverPort": "41234",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "preLaunchTask": "Build stm32-debug",

@@ -1,11 +1,13 @@
 # Testing guide
 
+Run **Test all (PC)** to build and test host-debug and then run pytest. For the motor exercise set a breakpoint inside motor_set_speed, select **Host Debug (test_motor)** and press F5. Continue from entry to inspect speed and *motor. The pytest cache lives under build/pytest_cache.
+
 ## Windows C and C++
 
 With MSYS2 UCRT64 installed, run the following from the repository root. The host targets produce Windows executables. Unity v2.6.1 and GoogleTest/GoogleMock v1.17.0 are fetched from their official repositories during initial configuration and reused from the preset's build cache. For an offline build, pass `-DFETCHCONTENT_SOURCE_DIR_UNITY=<path>` and `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<path>` with local copies at those versions.
 
 ```powershell
-$env:ROBOT_UCRT64_BIN = (Join-Path $env:LOCALAPPDATA 'STM32RobotToolchains/msys64/ucrt64/bin').Replace('', '/')
+$env:ROBOT_UCRT64_BIN = (Join-Path $env:LOCALAPPDATA 'STM32RobotToolchains/msys64/ucrt64/bin').Replace('\', '/')
 cmake --preset host-debug
 cmake --build --preset host-debug
 ctest --preset host-debug
