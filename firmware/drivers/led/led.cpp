@@ -7,7 +7,7 @@ void Led::on()
 
 void Led::off()
 {
-    port->BSRR = (1U << pin + 16);
+    port->BSRR = (1U << (pin + 16U));
 }
 
 void Led::toggle()

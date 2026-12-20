@@ -4,7 +4,11 @@
 | --- | --- |
 | `exercises/day01_fundamentals/` | CubeIDE project, IOC, startup, linker scripts, application entry point, HAL and CMSIS |
 | `firmware/CMakeLists.txt` | Explicit Day 01 source list and NUCLEO-F411RE build settings |
-| `src/` | HAL-independent application logic and its public interfaces |
+| `firmware/app/` | UART commands, timing, wheel feedback and PID control |
+| `firmware/drivers/` | Motor, encoder and LED hardware interfaces |
+| `desktop/` | Windows serial terminal, bench measurements and analysis scripts |
+| `docs/measurements/` | Recorded CSV traces and SVG charts |
+| `src/` | Earlier portable C motor exercise |
 | `tests/unit/` | Windows-native C17 and C++17 tests registered with CTest |
 | `tests/integration/` | Python integration tests and future UART fixtures |
 | `cmake/` | ARM toolchain discovery |

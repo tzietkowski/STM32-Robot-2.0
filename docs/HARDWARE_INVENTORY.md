@@ -1,11 +1,11 @@
 ﻿# Hardware inventory
 
-## Robot 2.0 bench status (2026-12-18)
+## Robot 2.0 bench status (2026-12-20)
 
 - NUCLEO-F411RE, two Yahboom TT 6 V motors with 1:45 gearboxes and Hall quadrature A/B encoders, L298N and a 3D-printed 2WD chassis.
-- LiPo 2S (7.4 V nominal), MB102, bench supply, multimeter, logic analyzer and Creality K2 Pro. Power distribution remains undecided.
-- The learner ran both motors using manual L298N inputs and observed A/B pulses from both encoders on a logic analyzer. ENA and ENB jumpers are removed. The STM32 is disconnected from the drivetrain.
-- Planned encoder supply is 3.3 V. Verify the exact pinout, supply range, output levels, pull-ups and power scheme before connecting. The catalog value of 2340 counts per output revolution at x4 awaits measurement.
+- LiPo 2S (7.4 V nominal), MB102, bench supply, multimeter, logic analyzer and Creality K2 Pro. The 2S LiPo feeds L298N VS and its onboard logic regulator with 5V-EN fitted. The +5V terminal is unused. USB powers the NUCLEO.
+- The learner ran both motors using manual L298N inputs and observed A/B pulses from both encoders on a logic analyzer. ENA and ENB jumpers are removed. The STM32 subsequently drove both wheels on a current-limited 6 V supply. See [bench results](MOTOR_BRINGUP.md).
+- Both encoders operated at 3.3 V. Verify the exact pinout, supply range, output levels, pull-ups and power scheme before connecting. The catalog value of 2340 counts per output revolution at x4 awaits measurement.
 
 ## Original inventory
 
