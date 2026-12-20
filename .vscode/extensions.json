@@ -1,5 +1,6 @@
 {
   "recommendations": [
+    "openai.chatgpt",
     "stmicroelectronics.stm32-vscode-extension",
     "ms-vscode.cpptools",
     "ms-vscode.cmake-tools",

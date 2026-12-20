@@ -59,18 +59,38 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define B1_Pin GPIO_PIN_13
 #define B1_GPIO_Port GPIOC
+#define ENCODER_RIGHT_A_Pin GPIO_PIN_0
+#define ENCODER_RIGHT_A_GPIO_Port GPIOA
+#define ENCODER_RIGHT_B_Pin GPIO_PIN_1
+#define ENCODER_RIGHT_B_GPIO_Port GPIOA
 #define USART_TX_Pin GPIO_PIN_2
 #define USART_TX_GPIO_Port GPIOA
 #define USART_RX_Pin GPIO_PIN_3
 #define USART_RX_GPIO_Port GPIOA
 #define LD2_Pin GPIO_PIN_5
 #define LD2_GPIO_Port GPIOA
+#define MOTOR_LEFT_PWM_Pin GPIO_PIN_6
+#define MOTOR_LEFT_PWM_GPIO_Port GPIOC
+#define MOTOR_RIGHT_PWM_Pin GPIO_PIN_7
+#define MOTOR_RIGHT_PWM_GPIO_Port GPIOC
+#define MOTOR_LEFT_IN1_Pin GPIO_PIN_8
+#define MOTOR_LEFT_IN1_GPIO_Port GPIOC
+#define MOTOR_LEFT_IN2_Pin GPIO_PIN_9
+#define MOTOR_LEFT_IN2_GPIO_Port GPIOC
 #define TMS_Pin GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA
 #define TCK_Pin GPIO_PIN_14
 #define TCK_GPIO_Port GPIOA
+#define MOTOR_RIGHT_IN1_Pin GPIO_PIN_10
+#define MOTOR_RIGHT_IN1_GPIO_Port GPIOC
+#define MOTOR_RIGHT_IN2_Pin GPIO_PIN_11
+#define MOTOR_RIGHT_IN2_GPIO_Port GPIOC
 #define SWO_Pin GPIO_PIN_3
 #define SWO_GPIO_Port GPIOB
+#define ENCODER_LEFT_A_Pin GPIO_PIN_6
+#define ENCODER_LEFT_A_GPIO_Port GPIOB
+#define ENCODER_LEFT_B_Pin GPIO_PIN_7
+#define ENCODER_LEFT_B_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

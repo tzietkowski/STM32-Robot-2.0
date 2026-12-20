@@ -5,6 +5,27 @@
   },
   "tasks": [
     {
+      "label": "Open Day 01 in STM32CubeMX",
+      "type": "process",
+      "command": "${env:LOCALAPPDATA}/Programs/STM32CubeMX/STM32CubeMX.exe",
+      "args": ["${workspaceFolder}/exercises/day01_fundamentals/day01_fundamentals.ioc"],
+      "problemMatcher": []
+    },
+    {
+      "label": "List ST-LINK probes",
+      "type": "process",
+      "command": "${env:ProgramFiles}/STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe",
+      "args": ["-l", "st-link"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Test all (PC)",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Test host-debug", "Run pytest"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
       "label": "Configure stm32-debug",
       "type": "process",
       "command": "cmake",
