@@ -2,12 +2,6 @@
 
 ## Current working tree
 
-CubeMX owns the STM32CubeIDE project. After HAL, GPIO and USART2 initialization, main.c calls App_Init and repeatedly calls App_Loop through a C interface to firmware/app/app.cpp. The loop polls PC13 and toggles PA5 via the C++ Led driver on a falling edge. Board behavior remains unverified.
+CubeMX initializes GPIO, USART2 and TIM3/4/5. main.c calls App_Init and App_Loop through a C interface. The C++ terminal handles manual PWM, forward wheel speed targets and B1 stop. Each wheel has a PID controller. TIM3 drives the bridge and TIM4/5 read encoders. The earlier C motor model remains a separate exercise.
 
-The CMake robot_logic interface supplies src/motor/motor.c to host tests and firmware. It models speed commands (0..255) and direction. STOP clears speed. The firmware loop does not drive motors. The IOC has no encoder or PWM timer configured. See [source layout](PROJECT_STRUCTURE.md).
-
-## Planned drive
-
-Python desktop commands over UART supply wheel targets. Each wheel needs its own speed PID using RPM derived from sampled timer Encoder Mode counts. Hardware PWM and direction GPIO drive the L298N. Wheel displacements feed odometry. Return telemetry over UART. ROS 2 integration is a later goal.
-
-Timer assignments, pin mapping, sample period, saturation, safe stop, power, protocol and scheduling remain open.
+See [bench results](MOTOR_BRINGUP.md) and [source layout](PROJECT_STRUCTURE.md). Odometry and ROS 2 remain future work.

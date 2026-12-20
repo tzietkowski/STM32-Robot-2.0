@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="462" viewBox="0 0 1120 462" font-family="Segoe UI,Arial,sans-serif">
+<rect width="1120" height="462" fill="#F6F9FC"/>
+<text x="30" y="43" text-anchor="start" font-size="26" fill="#142D45" font-weight="700">PWM and wheel speed</text>
+<path d="M770 36h32" stroke="#0061B0" stroke-width="4" stroke-dasharray="40"/>
+<text x="809" y="42" text-anchor="start" font-size="17" fill="#142D45" font-weight="400">Left</text>
+<path d="M875 36h32" stroke="#C5430B" stroke-width="4" stroke-dasharray="40"/>
+<text x="914" y="42" text-anchor="start" font-size="17" fill="#142D45" font-weight="400">Right</text>
+<text x="77" y="85" text-anchor="start" font-size="18" fill="#142D45" font-weight="600">Estimated RPM   /   last 300 ms of each powered step</text>
+<path d="M77 373.0h990" stroke="#CBD7E0"/>
+<text x="65" y="379.0" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">0</text>
+<path d="M77 336.57142857142856h990" stroke="#CBD7E0"/>
+<text x="65" y="342.57142857142856" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">50</text>
+<path d="M77 300.1428571428571h990" stroke="#CBD7E0"/>
+<text x="65" y="306.1428571428571" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">100</text>
+<path d="M77 263.7142857142857h990" stroke="#CBD7E0"/>
+<text x="65" y="269.7142857142857" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">150</text>
+<path d="M77 227.28571428571428h990" stroke="#CBD7E0"/>
+<text x="65" y="233.28571428571428" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">200</text>
+<path d="M77 190.85714285714286h990" stroke="#CBD7E0"/>
+<text x="65" y="196.85714285714286" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">250</text>
+<path d="M77 154.42857142857142h990" stroke="#CBD7E0"/>
+<text x="65" y="160.42857142857142" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">300</text>
+<path d="M77 118.0h990" stroke="#CBD7E0"/>
+<text x="65" y="124.0" text-anchor="end" font-size="16" fill="#142D45" font-weight="400">350</text>
+<text x="77.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">60</text>
+<text x="242.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">65</text>
+<text x="407.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">70</text>
+<text x="572.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">75</text>
+<text x="737.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">80</text>
+<text x="902.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">85</text>
+<text x="1067.0" y="399" text-anchor="middle" font-size="16" fill="#142D45" font-weight="400">90</text>
+<text x="572.0" y="437" text-anchor="middle" font-size="18" fill="#142D45" font-weight="400">PWM duty (%)</text>
+<polyline points="77.00,338.81 242.00,308.87 407.00,277.78 572.00,245.60 737.00,213.52 902.00,180.83 1067.00,150.46" stroke="#0061B0" stroke-linejoin="round" stroke-width="2.8"  fill="none"/>
+<circle cx="77.0" cy="338.8120700042764" r="7" fill="#0061B0"/>
+<circle cx="242.0" cy="308.8710451056503" r="7" fill="#0061B0"/>
+<circle cx="407.0" cy="277.77821407015045" r="7" fill="#0061B0"/>
+<circle cx="572.0" cy="245.60459212339026" r="7" fill="#0061B0"/>
+<circle cx="737.0" cy="213.52334021992075" r="7" fill="#0061B0"/>
+<circle cx="902.0" cy="180.83295868316125" r="7" fill="#0061B0"/>
+<circle cx="1067.0" cy="150.45887548332522" r="7" fill="#0061B0"/>
+<polyline points="77.00,338.06 242.00,305.13 407.00,273.33 572.00,240.99 737.00,209.31 902.00,180.89" stroke="#C5430B" stroke-linejoin="round" stroke-width="2.8"  fill="none"/>
+<circle cx="77.0" cy="338.06386119156065" r="4" fill="#C5430B"/>
+<circle cx="242.0" cy="305.12542448493934" r="4" fill="#C5430B"/>
+<circle cx="407.0" cy="273.33194809703105" r="4" fill="#C5430B"/>
+<circle cx="572.0" cy="240.98924003017743" r="4" fill="#C5430B"/>
+<circle cx="737.0" cy="209.30907481239515" r="4" fill="#C5430B"/>
+<circle cx="902.0" cy="180.8931965987932" r="4" fill="#C5430B"/>
+</svg>
