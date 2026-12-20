@@ -10,8 +10,7 @@
 | `docs/measurements/` | Recorded CSV traces and SVG charts |
 | `src/` | Portable C motor model used by host tests |
 | `tests/unit/` | Windows-native C17 and C++17 tests registered with CTest |
-| `tests/integration/` | Python integration tests and future UART fixtures |
+| `tests/integration/` | Python tests for serial commands and measurement tools |
 | `cmake/` | ARM toolchain discovery |
-| `.vscode/` | Workspace tasks, IntelliSense, testing and debug configurations |
 | `build/<preset>/` | Local build output and compilation database |
-| `docs/` | Robot documentation |
+| `docs/` | Robot wiring, control architecture, measurements and images |

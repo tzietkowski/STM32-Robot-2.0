@@ -1,6 +1,12 @@
-# STM32 Robot 2.0
+﻿# STM32 Robot 2.0
 
 The NUCLEO-F411RE controls two encoder-equipped DC motors through an L298N bridge. A PC sends commands over the ST-LINK virtual serial port. Each wheel accepts 0 for stop or 48 to 250 RPM for forward speed control.
+
+## Robot
+
+[![Robot](docs/photos/robot-side.png)](docs/photos/robot-side.png)
+
+[<img src="docs/photos/robot-top.png" width="420" alt="Robot">](docs/photos/robot-top.png)
 
 ## Drive wiring
 
@@ -60,6 +66,8 @@ The dashed line shows the command. At the historical 263 RPM step the wheels ave
 ![Two three-second starts at 48 RPM before and after the controller changes](docs/measurements/startup-comparison.svg)
 
 At a 48 RPM target, the last 20 readings averaged **54.10 left and 50.65 right** in the [earlier run](docs/measurements/speed_response.csv). They averaged **47.90 left and 47.85 right** in the [updated run](docs/measurements/kick_start.csv). The controller changes included a lower minimum duty after startup, finer timing and a brief startup pulse. These two runs do not isolate the effect of any single change.
+
+## Robot documentation
 
 - [Hardware and control architecture](docs/PROJECT_ARCHITECTURE.md)
 - [Firmware, drivers and measurement tools](docs/PROJECT_STRUCTURE.md)
