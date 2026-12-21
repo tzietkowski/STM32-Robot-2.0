@@ -105,5 +105,7 @@ At a 48 RPM target, the last 20 readings averaged **54.10 left and 50.65 right**
 
 ## Robot documentation
 
+- [Serial protocol, command frames and diagnostic fields](docs/SERIAL_PROTOCOL.md)
+
 - [Hardware and control architecture](docs/PROJECT_ARCHITECTURE.md)
 - [Firmware, drivers and measurement tools](docs/PROJECT_STRUCTURE.md)
