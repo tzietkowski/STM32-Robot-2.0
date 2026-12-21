@@ -1,4 +1,4 @@
-"""Interactive bench terminal for the NUCLEO ST-LINK virtual COM port."""
+"""Robot terminal for ST-LINK USB or Bluetooth Classic SPP."""
 import argparse
 import re
 import time
@@ -12,7 +12,7 @@ MAX_RPM = 250
 
 def normalize(text):
     command = " ".join(text.upper().split())
-    if command in ("STOP", "ENC", "ENC RESET", "ENC STREAM", "STATUS", "DIAG"):
+    if command in ("PING", "STOP", "ENC", "ENC RESET", "ENC STREAM", "STATUS", "DIAG"):
         return command
     if re.fullmatch(r"RPM [0-9]{1,3} [0-9]{1,3}", command):
         if all(int(v) == 0 or MIN_RPM <= int(v) <= MAX_RPM for v in command.split()[1:]):
@@ -86,7 +86,6 @@ def hold_speed(port, keyboard):
                     pending = pending[:-1]
                 elif key.isprintable():
                     pending += key
-                next_poll = 0
             if time.monotonic() >= next_poll:
                 if transact(port, "KEEP") != "OK KEEP":
                     break
@@ -95,7 +94,7 @@ def hold_speed(port, keyboard):
                     break
                 status = format_diag(status)
                 print(f"\r{status}  > {pending:<24}", end="", flush=True)
-                next_poll = time.monotonic() + .25
+                next_poll = time.monotonic() + (.08 if port.baudrate == 9600 else .25)
             time.sleep(.01)
     finally:
         print()
@@ -114,20 +113,45 @@ def stream(port):
     exchange(port, "STOP")
 
 
+def check_link(port):
+    """Confirm both directions without commanding motion."""
+    for command in ("STOP", "PING", "STATUS", "ENC", "DIAG"):
+        reply = transact(port, command)
+        if reply == "ERR STOPPED":
+            raise serial.SerialException(f"Rejected {command}")
+        print(reply)
+        if command == "STATUS" and reply != "OK STATUS PI_OFF":
+            raise serial.SerialException("Controller still active")
+        if command == "DIAG":
+            _, _, period, lt, _, lc, rt, _, rc = map(int, reply.split()[2:])
+            if period <= 0 or any((lt, lc, rt, rc)):
+                raise serial.SerialException("Outputs not idle")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", nargs="?", help="COM port, omit to list ports")
+    parser.add_argument("--bt", action="store_true", help="Bluetooth outgoing COM, 9600 baud")
+    parser.add_argument("--check", action="store_true", help="Check the link and exit with motors off")
     args = parser.parse_args()
     if not args.port:
         for port in list_ports.comports():
             print(port.device, port.description)
         return
-    with serial.Serial(args.port, 115200, timeout=1, write_timeout=1) as port:
+    baud = 9600 if args.bt else 115200
+    with serial.Serial(args.port, baud, timeout=0.4 if args.bt else 1, write_timeout=0.3) as port:
         try:
-            exchange(port, "STOP")
-            print("ENC | ENC RESET | ENC STREAM")
+            port.reset_input_buffer()
+            if args.bt or args.check:
+                check_link(port)
+            else:
+                exchange(port, "STOP")
+            if args.check:
+                return
+            print("PING | ENC | ENC RESET | ENC STREAM")
             print(f"RPM left right (0 or {MIN_RPM}..{MAX_RPM}, continuous) | STATUS | DIAG: actual/target, error, PWM")
-            print("LEFT n | RIGHT n | FORWARD n | STOP | QUIT   (0..100%, 2 s timeout per wheel)")
+            timeout = "500 ms" if args.bt else "2 s"
+            print(f"LEFT n | RIGHT n | FORWARD n | STOP | QUIT   (0..100%, {timeout} timeout per wheel)")
             while True:
                 text = input("> ")
                 if text.strip().upper() in ("QUIT", "EXIT"):

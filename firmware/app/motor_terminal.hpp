@@ -9,28 +9,31 @@
 class MotorTerminal
 {
 public:
+    enum class Link { Usb, Bluetooth };
+
     MotorTerminal(MotorDriver &left, MotorDriver &right, Encoder &leftEnc, Encoder &rightEnc)
         : motors_{&left, &right}, encoders_{&leftEnc, &rightEnc} {}
 
     int measuredRpm(unsigned i) const { return rpm_[i]; }
     unsigned targetRpm(unsigned i) const { return targets_[i]; }
     uint32_t sampleUs() const { return sampleUs_; }
+    bool active() const { return closedLoop_ || running_[0] || running_[1]; }
     bool regulating() const { return closedLoop_; }
 
     bool update(uint32_t now, bool pressed, uint32_t subTickUs = 0)
     {
         subTickUs_ = subTickUs;
-        if (pressed || (length_ && now - lastByte_ >= 500U))
+        if (pressed || usb_.expired(now) || bluetooth_.expired(now))
             abort();
         if (closedLoop_)
         {
-            if (now - lastKeepAliveMs_ >= commandTimeoutMs || !regulate(now))
+            if (now - lastKeepAliveMs_ >= commandTimeout() || !regulate(now))
                 abort();
             return closedLoop_;
         }
         for (unsigned i = 0; i < 2; ++i)
         {
-            if (running_[i] && now - started_[i] >= commandTimeoutMs)
+            if (running_[i] && now - started_[i] >= commandTimeout())
             {
                 motors_[i]->stop();
                 running_[i] = false;
@@ -49,52 +52,73 @@ public:
             rpm_[i] = 0;
             running_[i] = false;
         }
-        if (length_)
-            discard_ = true;
-        length_ = 0;
+        usb_.cancel();
+        bluetooth_.cancel();
     }
 
-    void receiveError()
+    void receiveError(Link source = Link::Usb)
     {
         abort();
-        discard_ = true;
+        input(source).discard = true;
     }
 
-    // One command per line. Discard damaged frames through the next delimiter.
-    const char *feed(char c, uint32_t now, bool pressed)
+    // Keep partial lines separate even when USB and Bluetooth arrive together.
+    const char *feed(char c, uint32_t now, bool pressed, Link source = Link::Usb)
     {
+        auto &rx = input(source);
         if (c == '\r' || c == '\n')
         {
-            if (discard_)
+            if (rx.discard)
             {
-                discard_ = false;
+                rx.discard = false;
                 return "ERR STOPPED";
             }
-            if (!length_)
+            if (!rx.length)
                 return nullptr;
-            line_[length_] = '\0';
-            length_ = 0;
-            if (!pressed && execute(now))
+            rx.text[rx.length] = '\0';
+            rx.length = 0;
+            line_ = rx.text;
+            if (!pressed && execute(now, source))
                 return line_;
             abort();
             return "ERR STOPPED";
         }
-        if (pressed || c < ' ' || c > '~' || length_ >= sizeof(line_) - 1)
-            receiveError();
-        if (!discard_)
+        if (pressed || c < ' ' || c > '~' || rx.length >= sizeof(rx.text) - 1)
+            receiveError(source);
+        if (!rx.discard)
         {
-            line_[length_++] = c;
-            lastByte_ = now;
+            rx.text[rx.length++] = c;
+            rx.lastByte = now;
         }
         return nullptr;
     }
 
 private:
+    struct Input
+    {
+        char text[24]{};
+        unsigned length = 0;
+        bool discard = false;
+        uint32_t lastByte = 0;
+
+        bool expired(uint32_t now) const { return length && now - lastByte >= 500U; }
+        void cancel()
+        {
+            if (length)
+                discard = true;
+            length = 0;
+        }
+    };
+    Input usb_, bluetooth_;
+    Input &input(Link source) { return source == Link::Usb ? usb_ : bluetooth_; }
+    const char *line_ = nullptr;
+    Link owner_ = Link::Usb;
+    uint32_t commandTimeout() const { return owner_ == Link::Bluetooth ? 500U : 2000U; }
+
     MotorDriver *motors_[2];
     Encoder *encoders_[2];
     PIDController control_[2]{PIDController(PIDController::Wheel::Left),
                              PIDController(PIDController::Wheel::Right)};
-    static constexpr uint32_t commandTimeoutMs = 2000U;
     static constexpr uint32_t feedbackTimeoutMs = 160U;
     static constexpr uint32_t controlPeriodUs = 20000U;
     uint32_t lastKeepAliveMs_ = 0;
@@ -109,11 +133,6 @@ private:
     uint32_t sampleUs_ = 0;
     bool running_[2]{};
     uint32_t started_[2]{};
-    char line_[24]{};
-    unsigned length_ = 0;
-    bool discard_ = false;
-    uint32_t lastByte_ = 0;
-
     bool readTargets(unsigned *requested) const
     {
         // Both "RPM " and "SET " have a four-character prefix.
@@ -213,9 +232,9 @@ private:
         return motors_[wheel]->forwardBasisPoints(duty);
     }
 
-    bool execute(uint32_t now)
+    bool execute(uint32_t now, Link source)
     {
-        if (std::strcmp(line_, "ENC") == 0 || std::strcmp(line_, "STATUS") == 0 ||
+        if (std::strcmp(line_, "PING") == 0 || std::strcmp(line_, "ENC") == 0 || std::strcmp(line_, "STATUS") == 0 ||
             std::strcmp(line_, "DIAG") == 0)
             return true;
         if (std::strcmp(line_, "STOP") == 0)
@@ -223,6 +242,10 @@ private:
             abort();
             return true;
         }
+        // Both ports can stop and inspect. Only one can command motion.
+        if (active() && source != owner_)
+            return false;
+        owner_ = source;
         if (std::strcmp(line_, "KEEP") == 0 && closedLoop_)
         {
             lastKeepAliveMs_ = now;

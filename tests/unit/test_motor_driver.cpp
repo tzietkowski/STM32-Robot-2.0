@@ -125,6 +125,13 @@ protected:
         ASSERT_TRUE(right.init());
     }
 
+    const char *radio(const char *text, uint32_t now)
+    {
+        while (*text)
+            terminal.feed(*text++, now, false, MotorTerminal::Link::Bluetooth);
+        return terminal.feed('\n', now, false, MotorTerminal::Link::Bluetooth);
+    }
+
     const char *send(const char *text, uint32_t now, bool pressed = false)
     {
         while (*text)
@@ -407,4 +414,55 @@ TEST_F(TerminalTest, KickEndsIndependentlyAndSetDoesNotRestartIt)
     ASSERT_TRUE(terminal.update(40, false));
     ASSERT_TRUE(terminal.update(60, false));
     EXPECT_EQ(timer.compare[1], 2520U);
+}
+
+TEST_F(TerminalTest, BluetoothAndUsbNeverMixBytes)
+{
+    terminal.feed('P', 0, false, MotorTerminal::Link::Bluetooth);
+    EXPECT_STREQ(send("STATUS", 1), "STATUS");
+    EXPECT_STREQ(radio("ING", 2), "PING");
+    EXPECT_STREQ(radio("FORWARD 60", 3), "FORWARD 60");
+    EXPECT_STREQ(send("STOP", 4), "STOP");
+    EXPECT_EQ(port.levels, 0);
+}
+
+TEST_F(TerminalTest, BluetoothManualTimeoutAndReadOnlyDiagnostics)
+{
+    const uint32_t t = 0xffffff00U;
+    radio("FORWARD 60", t);
+    EXPECT_STREQ(send("ENC", t + 300), "ENC");
+    EXPECT_STREQ(radio("PING", t + 400), "PING");
+    EXPECT_TRUE(terminal.update(t + 499, false));
+    EXPECT_FALSE(terminal.update(t + 500, false));
+    EXPECT_EQ(port.levels, 0);
+}
+
+TEST_F(TerminalTest, BluetoothSpeedTimeoutRequiresNewStart)
+{
+    ASSERT_STREQ(radio("RPM 48 0", 0), "RPM 48 0");
+    for (unsigned t = 20; t <= 700; t += 20)
+    {
+        counters[0].counter += 38;
+        encL.update();
+        if (t == 200)
+            EXPECT_STREQ(radio("KEEP", t), "KEEP");
+        EXPECT_EQ(terminal.update(t, false), t < 700);
+    }
+    EXPECT_STREQ(radio("KEEP", 701), "ERR STOPPED");
+    EXPECT_STREQ(radio("SET 48 48", 702), "ERR STOPPED");
+    EXPECT_EQ(port.levels, 0);
+}
+
+TEST_F(TerminalTest, ConflictingWriterAndUartErrorsDisarm)
+{
+    radio("RPM 60 60", 0);
+    EXPECT_STREQ(send("KEEP", 1), "ERR STOPPED");
+    EXPECT_FALSE(terminal.regulating());
+    send("LEFT 70", 3);
+    EXPECT_STREQ(radio("RIGHT 70", 4), "ERR STOPPED");
+    EXPECT_EQ(port.levels, 0);
+    radio("FORWARD 60", 5);
+    terminal.receiveError(MotorTerminal::Link::Bluetooth);
+    EXPECT_STREQ(radio("RPM 48 48", 6), "ERR STOPPED");
+    EXPECT_EQ(port.levels, 0);
 }

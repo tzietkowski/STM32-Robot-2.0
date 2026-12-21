@@ -29,3 +29,17 @@ inline int HAL_TIM_Encoder_Start(TIM_HandleTypeDef *timer, uint32_t channels)
     return channels == TIM_CHANNEL_ALL ? timer->startStatus : 1;
 }
 #define __HAL_TIM_SET_COMPARE(timer, channel, value) ((timer)->compare[channel] = (value))
+
+struct USART_TypeDef
+{
+    uint32_t SR = 0, DR = 0, CR1 = 0, CR3 = 0;
+};
+constexpr uint32_t USART_SR_PE = 1U;
+constexpr uint32_t USART_SR_FE = 1U << 1;
+constexpr uint32_t USART_SR_NE = 1U << 2;
+constexpr uint32_t USART_SR_ORE = 1U << 3;
+constexpr uint32_t USART_SR_RXNE = 1U << 5;
+constexpr uint32_t USART_SR_TXE = 1U << 7;
+constexpr uint32_t USART_CR1_RXNEIE = 1U << 5;
+constexpr uint32_t USART_CR1_TXEIE = 1U << 7;
+constexpr uint32_t USART_CR3_EIE = 1U;

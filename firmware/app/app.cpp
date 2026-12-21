@@ -1,4 +1,5 @@
 #include "app.h"
+#include "interrupt_uart.hpp"
 #include "encoder.hpp"
 #include <charconv>
 #include "led.hpp"
@@ -15,23 +16,60 @@ static Encoder leftEncoder(htim4);
 static Encoder rightEncoder(htim5, Encoder::Polarity::Inverted);
 static MotorTerminal terminal(leftMotor, rightMotor, leftEncoder, rightEncoder);
 
+struct SerialPort
+{
+    InterruptUart io;
+    MotorTerminal::Link link;
+    char response[128]{};
+    unsigned length = 0;
+
+    bool sendText(const char *text)
+    {
+        const auto count = std::strlen(text);
+        if (count > sizeof(response) - length)
+            return false;
+        std::memcpy(response + length, text, count);
+        length += count;
+        return true;
+    }
+
+    void process(uint32_t now, bool pressed);
+    bool sendDiagnostics();
+    bool sendReply(const char *reply);
+};
+
+static SerialPort usb{InterruptUart(USART2), MotorTerminal::Link::Usb};
+static SerialPort bluetooth{InterruptUart(USART6), MotorTerminal::Link::Bluetooth};
+
+extern "C" void USART2_IRQHandler(void)
+{
+    usb.io.interrupt(HAL_GetTick());
+}
+
+extern "C" void USART6_IRQHandler(void)
+{
+    bluetooth.io.interrupt(HAL_GetTick());
+}
+
 void App_Init(void)
 {
     greenLed.off();
+    // Keep the RX line idle high when the module is unplugged.
+    MODIFY_REG(GPIOA->PUPDR, 3U << 24U, 1U << 24U);
     if (!leftMotor.init() || !rightMotor.init() ||
         !leftEncoder.init() || !rightEncoder.init())
     {
         Error_Handler();
     }
+    usb.io.start();
+    bluetooth.io.start();
+    HAL_NVIC_SetPriority(USART2_IRQn, 5, 0);
+    HAL_NVIC_SetPriority(USART6_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(USART2_IRQn);
+    HAL_NVIC_EnableIRQ(USART6_IRQn);
 }
 
-static bool sendText(const char *text)
-{
-    return HAL_UART_Transmit(&huart2, reinterpret_cast<const uint8_t *>(text),
-                             static_cast<uint16_t>(std::strlen(text)), 10U) == HAL_OK;
-}
-
-static bool sendDiagnostics()
+bool SerialPort::sendDiagnostics()
 {
     // Timestamp, interval, ARR+1, then target, measured RPM and CCR per wheel.
     const int32_t values[] = {
@@ -53,7 +91,7 @@ static bool sendDiagnostics()
     return sendText(buffer);
 }
 
-static bool sendReply(const char *reply)
+bool SerialPort::sendReply(const char *reply)
 {
     if (std::strcmp(reply, "DIAG") == 0)
         return sendDiagnostics();
@@ -98,21 +136,37 @@ static uint32_t readSubTickUs(uint32_t &now)
     return (period - 1U - cycles) * 1000U / period;
 }
 
-static void pollUart(uint32_t now, bool pressed)
+static void discardQueuedInput()
 {
-    // On STM32F4, reading SR followed by DR clears receive errors.
-    const uint32_t status = USART2->SR;
-    if (status & (USART_SR_ORE | USART_SR_NE | USART_SR_FE | USART_SR_PE))
+    usb.io.discardInput();
+    bluetooth.io.discardInput();
+}
+
+void SerialPort::process(uint32_t now, bool pressed)
+{
+    char byte;
+    const auto result = io.read(byte, now);
+    if (result == InterruptUart::Result::Empty)
+        return;
+    if (result == InterruptUart::Result::Error)
     {
-        (void)USART2->DR;
-        terminal.receiveError();
+        terminal.receiveError(link);
+        discardQueuedInput();
         return;
     }
-    if (status & USART_SR_RXNE)
+
+    const bool wasMoving = terminal.active();
+    const char *reply = terminal.feed(byte, now, pressed, link);
+    if (wasMoving && !terminal.active())
+        discardQueuedInput();
+    if (!reply)
+        return;
+
+    length = 0;
+    if (!sendReply(reply) || !io.write(response, length))
     {
-        const char *reply = terminal.feed(static_cast<char>(USART2->DR), now, pressed);
-        if (reply && !sendReply(reply))
-            terminal.abort();
+        terminal.abort();
+        discardQueuedInput();
     }
 }
 
@@ -123,10 +177,17 @@ void App_Loop(void)
     const bool pressed = HAL_GPIO_ReadPin(B1_GPIO_Port, B1_Pin) == GPIO_PIN_RESET;
     uint32_t now;
     const uint32_t subTickUs = readSubTickUs(now);
+    const bool wasMoving = terminal.active();
     if (terminal.update(now, pressed, subTickUs))
         greenLed.on();
     else
         greenLed.off();
 
-    pollUart(now, pressed);
+    if (pressed || (wasMoving && !terminal.active()))
+    {
+        discardQueuedInput();
+        return;
+    }
+    usb.process(now, pressed);
+    bluetooth.process(now, pressed);
 }

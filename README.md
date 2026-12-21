@@ -1,6 +1,6 @@
 ﻿# STM32 Robot 2.0
 
-The NUCLEO-F411RE controls two encoder-equipped DC motors through an L298N bridge. A PC sends commands over the ST-LINK virtual serial port. Each wheel accepts 0 for stop or 48 to 250 RPM for forward speed control.
+The NUCLEO-F411RE controls two encoder-equipped DC motors through an L298N bridge. A PC sends independent wheel targets over Bluetooth or ST-LINK USB. Each wheel accepts 0 for stop or 48 to 250 RPM for forward speed control.
 
 ## Robot
 
@@ -8,13 +8,49 @@ The NUCLEO-F411RE controls two encoder-equipped DC motors through an L298N bridg
 
 [<img src="docs/photos/robot-top.png" width="420" alt="Robot">](docs/photos/robot-top.png)
 
+## Bluetooth control
+
+The four-pin JY-MCU BT_BOARD V1.04 paired with Windows as `linvor`. The robot can run with the USB cable unplugged. For bench diagnostics, USB and Bluetooth can operate at the same time.
+
+| Link | STM32 pins | Serial settings | Control timeout |
+| --- | --- | --- | --- |
+| Bluetooth Classic SPP | USART6 TX on PA11 to RXD, RX on PA12 from TXD | 9600 8N1 | 500 ms |
+| ST-LINK USB | USART2 TX on PA2, RX on PA3 | 115200 8N1 | 2 s |
+
+Each port uses [interrupt-driven RX and TX queues](firmware/app/interrupt_uart.hpp). The main loop parses commands and updates the wheel controllers. One port controls motion at a time. Both can read telemetry and send STOP. The watchdog disables PWM if control messages stop. The wheels then coast.
+
+### Windows quick start
+
+Pair the module and select its outgoing serial port. Replace COM6 with the actual port. With Python and pyserial installed, run these commands from the repository root. Disconnect motor power for the first link check.
+
+~~~powershell
+.\.venv\Scripts\python.exe desktop\motor_terminal.py
+.\.venv\Scripts\python.exe desktop\motor_terminal.py COM6 --bt --check
+.\.venv\Scripts\python.exe desktop\motor_terminal.py COM6 --bt
+~~~
+
+Use PING to check the link, ENC for wheel counts and DIAG for speed and PWM. Opening the terminal sends STOP. For a supervised test with both wheels raised, RPM 48 48 starts both wheels. The client sends KEEP automatically. Press Esc, Enter on an empty line or B1 to stop.
+
+### Wireless test results
+
+Both raised wheels were commanded to 48 RPM without USB. Values below are the last five reported speeds averaged before each stop. The [wireless trace](docs/measurements/wireless-48rpm.csv) ends when the connection closes.
+
+| Stop method | Left RPM | Right RPM | Result |
+| --- | ---: | ---: | --- |
+| STOP command | 49.20 | 47.80 | Both encoders settled |
+| Close Bluetooth without STOP | 47.80 | 49.20 | Zero PWM and stable counts on reconnect |
+
+A [separate run monitored over USB](docs/measurements/bluetooth-watchdog.csv) placed the PWM cutoff 478 to 550 ms after the last KEEP. The wireless-only run confirmed the stopped state after reconnecting. It did not measure the cutoff time. The [dual-port test](desktop/check_dual_uart.py) verified 500 USB and 60 Bluetooth replies, fragmented input and recovery from oversized frames.
+
 ## Drive wiring
+
+The diagram shows the USB bench setup. For wireless operation use the [Bluetooth wiring and E5V instructions](docs/DRIVE_WIRING.md#bluetooth-wiring). With power disconnected, select JP5 pins 2-3 and remove JP1 for external power. Feed regulated 5 V from the MB102 to E5V (CN7-6), never raw battery voltage. Connect all grounds together. Verify the radio carrier supply rating before connecting VCC.
 
 [![NUCLEO-F411RE, L298N, motor and encoder connections for the 2S LiPo setup](docs/drive-wiring.jpg)](docs/drive-wiring.jpg)
 
 ### Power and jumpers
 
-Disconnect USB and the battery before changing wires or jumpers. The 2S LiPo powers the bridge and its onboard regulator. Keep **5V-EN fitted** so the regulator supplies the L298N logic. **Leave the +5V terminal unconnected.** The NUCLEO runs from USB.
+Disconnect USB and the battery before changing wires or jumpers. The 2S LiPo powers the bridge and its onboard regulator. Keep **5V-EN fitted** so the regulator supplies the L298N logic. **Leave the +5V terminal unconnected.** The table below uses USB power for the NUCLEO.
 
 | Source | Connect to |
 | --- | --- |

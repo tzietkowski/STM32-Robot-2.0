@@ -75,3 +75,22 @@ def test_diag_pwm_and_signed_error():
     result = format_diag("OK DIAG 1000 20035 4200 48 54 2520 48 47 2478")
     assert "54/48 e-6 60.00%" in result
     assert "47/48 e+1 59.00%" in result
+
+
+def test_bluetooth_check_never_drives():
+    from desktop.motor_terminal import check_link
+    port = Mock()
+    port.read_until.side_effect = [
+        b"OK STOP\r\n", b"OK PING\r\n", b"OK STATUS PI_OFF\r\n",
+        b"OK ENC LEFT=0 RIGHT=0\r\n", b"OK DIAG 12 0 4200 0 0 0 0 0 0\r\n"]
+    check_link(port)
+    assert [c.args[0] for c in port.write.call_args_list] == [
+        b"STOP\n", b"PING\n", b"STATUS\n", b"ENC\n", b"DIAG\n"]
+
+
+def test_bluetooth_check_requires_remote_reply():
+    from desktop.motor_terminal import check_link
+    port = Mock()
+    port.read_until.side_effect = [b"OK STOP\r\n", b"PING\r\n"]
+    with pytest.raises(serial.SerialException):
+        check_link(port)
